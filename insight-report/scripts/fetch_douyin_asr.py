@@ -12,6 +12,7 @@
       --output asr_raw.txt
 
 API Token 优先级：命令行 --api-token > .env / 系统环境变量 COZE_Personal_Access_Token。
+.env 优先从 skill 根目录加载（insight-report/.env），找不到时再回退到当前工作目录。
 依赖：pip install python-dotenv cozepy
 """
 
@@ -19,7 +20,7 @@ import argparse
 import json
 import os
 import sys
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from dotenv import load_dotenv
 
@@ -31,6 +32,30 @@ from cozepy import (
     WorkflowEvent,
     WorkflowEventType,
 )
+
+# scripts/ 的上一级就是 skill 根目录（insight-report/）
+SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def load_skill_dotenv() -> Optional[str]:
+    """
+    加载 .env：优先 skill 根目录，找不到再回退到当前工作目录。
+
+    返回实际加载的路径；两处都不存在时返回 None（仍允许系统环境变量生效）。
+    """
+    skill_env = os.path.join(SKILL_ROOT, ".env")
+    if os.path.isfile(skill_env):
+        load_dotenv(dotenv_path=skill_env, override=False)
+        return skill_env
+
+    cwd_env = os.path.join(os.getcwd(), ".env")
+    if os.path.isfile(cwd_env):
+        load_dotenv(dotenv_path=cwd_env, override=False)
+        return cwd_env
+
+    # 文件都不存在时仍调用一次，保持 python-dotenv 的默认查找行为
+    load_dotenv(override=False)
+    return None
 
 
 def _build_parameters(input_text: str, douyin_url: str) -> Dict[str, Any]:
@@ -129,7 +154,7 @@ def run_workflow_stream(
 
 
 def parse_args() -> argparse.Namespace:
-    load_dotenv(dotenv_path=".env", override=False)
+    load_skill_dotenv()
 
     parser = argparse.ArgumentParser(
         description="以流式方式运行 Coze 工作流，抓取抖音 ASR 文本并落盘",

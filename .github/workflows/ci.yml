@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-skills:
+    name: Validate SKILL.md
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate skill directories and SKILL.md
+        run: python3 .github/scripts/validate_skills.py
+
+  insight-report-regression:
+    name: insight-report regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils fonts-noto-cjk \
+            libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 \
+            libffi-dev shared-mime-info
+      - name: Install Python dependencies
+        run: |
+          python3 -m venv insight-report/.venv
+          insight-report/.venv/bin/pip install --upgrade pip
+          insight-report/.venv/bin/pip install -r insight-report/requirements.txt
+      - name: Run PDF layout regression
+        working-directory: insight-report
+        run: .venv/bin/python scripts/run_regression.py

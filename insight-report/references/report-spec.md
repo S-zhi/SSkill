@@ -104,7 +104,7 @@ Case 要具体、可操作，最好贴合读者的实际（如工程实践、职
 
 ### 2. 不临时切换渲染器
 
-PDF 渲染器固定为 **WeasyPrint**（`scripts/build_pdf.py` 已写死），版本锁定见 `requirements.txt`（`weasyprint==69.0` 配 `pydyf==0.12.1`，这两个必须配对升级，见 `requirements.txt` 里的注释——单独升级 weasyprint 可能配到不兼容的新版 pydyf，直接在写 PDF 阶段报错）。不要为了"看起来快一点/绕过某个报错"临时改用别的 HTML→PDF 工具（wkhtmltopdf、Chromium headless 等）——不同渲染器的分页算法、字体度量、CSS 支持程度都不一样，会让这里定的字号/行距/避免跨页断裂的规则全部失效。真遇到 WeasyPrint 报错，先按 `requirements.txt` 重装依赖、跑 `scripts/env_report.py` 排查版本/字体问题，而不是换工具。
+PDF 渲染器固定为 **WeasyPrint**（`scripts/build_pdf.py` 已写死），版本锁定见 `requirements.txt`（`weasyprint==70.0` 配 `pydyf==0.12.1`，这两个必须配对升级，见 `requirements.txt` 里的注释——单独升级 weasyprint 可能配到不兼容的新版 pydyf，直接在写 PDF 阶段报错）。不要为了"看起来快一点/绕过某个报错"临时改用别的 HTML→PDF 工具（wkhtmltopdf、Chromium headless 等）——不同渲染器的分页算法、字体度量、CSS 支持程度都不一样，会让这里定的字号/行距/避免跨页断裂的规则全部失效。真遇到 WeasyPrint 报错，先按 `requirements.txt` 重装依赖、跑 `scripts/env_report.py` 排查版本/字体问题，而不是换工具。
 
 ### 3. 正文字号与行距的硬下限
 
